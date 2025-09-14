@@ -1,84 +1,370 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Trip - Interactive Globe</title>
-
-  <!-- Three.js, GSAP, OrbitControls, GLTFLoader via CDN -->
-  <script src="https://unpkg.com/three@0.152.2/build/three.min.js"></script>
-  <script src="https://unpkg.com/three@0.152.2/examples/js/controls/OrbitControls.js"></script>
-  <script src="https://unpkg.com/three@0.152.2/examples/js/loaders/GLTFLoader.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-
-  <!-- Leaflet (used in gallery, included globally) -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
-  <link rel="stylesheet" href="style.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Trip - Your Ultimate Travel Partner</title>
+    <meta name="description" content="Explore and book flights, hotels, and tours with The Trip. Discover popular destinations and special offers for your next adventure.">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌍</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- Loading overlay -->
-  <div id="loading-overlay" class="loading-overlay" aria-hidden="false">
-    <div class="spinner">
-      <!-- rotating airplane SVG -->
-      <svg id="plane-spinner" viewBox="0 0 24 24" width="56" height="56" aria-hidden="true">
-        <path d="M2 16.5V21l4.5-2.5L11 21l-1.5-5 5-3L22 9l-8.5 2L11 6 6.5 9 2 7v9.5z" fill="#2d9cff"/>
-      </svg>
-      <span class="spinner-text">Loading globe & assets…</span>
-    </div>
-  </div>
+    <canvas id="bg" aria-hidden="true"></canvas>
 
-  <header class="site-header">
-    <h1>Trip</h1>
-    <nav aria-label="Main navigation">
-      <ul>
-        <li><a href="index.html">Globe</a></li>
-        <li><a href="gallery.html">Gallery</a></li>
-        <li><a href="itinerary-builder.html">Itinerary Builder</a></li>
-      </ul>
-    </nav>
-  </header>
-
-  <main>
-    <section id="globe-section" class="globe-section">
-      <div id="globe-container" class="globe-container" tabindex="0" aria-label="Interactive globe showing destinations"></div>
-
-      <div id="ui-overlay" class="ui-overlay" aria-hidden="false">
-        <div class="controls">
-          <button id="reset-view" class="control-btn" aria-label="Reset view">Reset View</button>
-          <button id="toggle-feed" class="control-btn" aria-pressed="true" aria-label="Toggle live flight feed">Toggle Live Feed</button>
+    <div class="overlay-ui" role="application" aria-label="Interactive travel globe">
+        <div class="ui-panel" id="ui-globe">
+            <h2 class="panel-title">Explore Global Adventures</h2>
+            <p class="panel-subtitle">Click on city markers to explore destinations or try our enhanced travel tools.</p>
+            <div class="panel-actions">
+                <button class="btn cta-btn" id="explore-ai-btn">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    Dream Weaver AI
+                </button>
+                <button class="btn account-btn" id="explore-oracle-btn">
+                    <i class="fa-solid fa-tarot-card"></i>
+                    Oracle Deck
+                </button>
+            </div>
+            <div class="globe-instructions">
+                <p><i class="fa-solid fa-computer-mouse"></i> Click markers to explore • <i class="fa-solid fa-keyboard"></i> Tab to navigate • <i class="fa-solid fa-plane"></i> Watch live flights</p>
+            </div>
         </div>
-        <div id="info-panel" class="info-panel" aria-live="polite" role="region"></div>
-      </div>
-    </section>
 
-    <section class="destination-list" id="destination-list">
-      <h2>Popular Destinations</h2>
-      <div class="cards">
-        <article class="card reveal">
-          <h3>New York</h3>
-          <p>Experience the city that never sleeps. Bright lights, museums, parks, and more.</p>
-        </article>
-        <article class="card reveal">
-          <h3>London</h3>
-          <p>Historic landmarks, cosy pubs, and world-class culture.</p>
-        </article>
-        <article class="card reveal">
-          <h3>Tokyo</h3>
-          <p>Futuristic skyline and centuries-old traditions in one city.</p>
-        </article>
-      </div>
-    </section>
-  </main>
+        <div class="ui-panel" id="ui-dream-weaver" style="display: none;">
+            <h2 class="panel-title">Dream Weaver AI</h2>
+            <p class="panel-subtitle">Generate a custom travel image based on your wildest dreams.</p>
+            <div class="dream-weaver">
+                <form id="dream-form">
+                    <input type="text" id="dream-prompt" placeholder="e.g., A futuristic city on Mars" required>
+                    <button type="submit" class="btn cta-btn">Generate</button>
+                </form>
+                <div id="loading-spinner" style="display: none;">
+                    <i class="fa-solid fa-plane-up fa-spin"></i>
+                    <span>Crafting your dream trip...</span>
+                </div>
+                <div id="dream-gallery"></div>
+            </div>
+            <button class="btn account-btn back-btn" id="home-btn-dream">
+                <i class="fa-solid fa-arrow-left"></i> Back
+            </button>
+        </div>
 
-  <footer class="site-footer">
-    <p>&copy; Trip 2025 — Accessible travel exploration</p>
-  </footer>
+        <div class="ui-panel" id="ui-oracle-deck" style="display: none;">
+            <h2 class="panel-title">Oracle Deck</h2>
+            <p class="panel-subtitle">Receive a mystical travel suggestion from our virtual deck of cards.</p>
+            <button class="btn cta-btn" id="draw-card-btn">
+                <i class="fa-solid fa-hand-sparkles"></i>
+                Draw a Card
+            </button>
+            <div id="oracle-result"></div>
+            <button class="btn account-btn back-btn" id="home-btn-oracle">
+                <i class="fa-solid fa-arrow-left"></i> Back
+            </button>
+        </div>
 
-  <!-- Globe markers & WebSocket client -->
-  <script type="module" src="globe-markers.js"></script>
-  <!-- Main micro-interactions and parallax -->
-  <script type="module" src="main.js"></script>
+        <div class="ui-panel" id="ui-destination-info" style="display: none;">
+            <div id="destination-content">
+                <h2 class="panel-title" id="dest-name">Loading...</h2>
+                <p class="panel-subtitle" id="dest-description">Please wait...</p>
+                <div class="destination-stats">
+                    <div class="stat-item">
+                        <i class="fa-solid fa-users"></i>
+                        <span id="dest-population">--</span>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fa-solid fa-clock"></i>
+                        <span id="dest-timezone">--</span>
+                    </div>
+                </div>
+            </div>
+            <div class="panel-actions">
+                <button class="btn cta-btn" onclick="window.open('booking.html', '_blank')">
+                    <i class="fa-solid fa-calendar-check"></i>
+                    Book Trip
+                </button>
+                <button class="btn account-btn" id="home-btn-destination">
+                    <i class="fa-solid fa-arrow-left"></i> Back
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <header id="header"></header>
+
+    <div class="main-container">
+        <nav id="nav_bar" role="navigation" aria-label="Quick Actions">
+            <ul></ul>
+        </nav>
+
+        <div class="content-wrapper">
+            <main id="main-content">
+                <div id="home-main-content">
+                    <section id="trip-selector" class="reveal">
+                        <h2 class="section-title" style="text-align: center; margin-bottom: 2rem;">Choose Your Adventure</h2>
+                        <div class="trip-choices">
+                            <a href="destination.html" class="card trip-choice parallax-element" style="background-image: url('https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=800&q=80');" data-parallax="0.3">
+                                <div class="trip-choice-overlay"></div>
+                                <div class="trip-choice-content">
+                                    <h3>National Tours</h3>
+                                    <p>Discover hidden gems in your homeland</p>
+                                    <div class="choice-features">
+                                        <span><i class="fa-solid fa-check"></i> Local Expertise</span>
+                                        <span><i class="fa-solid fa-check"></i> Cultural Immersion</span>
+                                        <span><i class="fa-solid fa-check"></i> Hidden Gems</span>
+                                    </div>
+                                </div>
+                            </a>
+                            <a href="destination.html" class="card trip-choice parallax-element" style="background-image: url('https://images.unsplash.com/photo-1621945909946-ecac9ed9dcf4?q=80');" data-parallax="0.3">
+                                <div class="trip-choice-overlay"></div>
+                                <div class="trip-choice-content">
+                                    <h3>International Tours</h3>
+                                    <p>Explore exotic destinations worldwide</p>
+                                    <div class="choice-features">
+                                        <span><i class="fa-solid fa-check"></i> Global Network</span>
+                                        <span><i class="fa-solid fa-check"></i> Multi-language Support</span>
+                                        <span><i class="fa-solid fa-check"></i> Visa Assistance</span>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    </section>
+
+                    <section id="smart-search" class="reveal">
+                        <div class="search-container">
+                            <div class="search-tabs">
+                                <button class="btn tab-btn tab active" type="button" data-tab="private">
+                                    <i class="fa-solid fa-person-hiking" aria-hidden="true"></i>
+                                    Private Tours
+                                </button>
+                                <button class="btn tab-btn tab" type="button" data-tab="corporate">
+                                    <i class="fa-solid fa-briefcase" aria-hidden="true"></i>
+                                    Corporate Tours
+                                </button>
+                                <button class="btn tab-btn tab" type="button" data-tab="group">
+                                    <i class="fa-solid fa-users" aria-hidden="true"></i>
+                                    Group Tours
+                                </button>
+                            </div>
+                            <div class="search-form-container">
+                                <div class="form-field">
+                                    <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                                    <div class="field-content">
+                                        <label for="location-search">Destination</label>
+                                        <input type="text" id="location-search" placeholder="Where are you going?" autocomplete="off">
+                                    </div>
+                                </div>
+                                <div class="form-field">
+                                    <i class="fa-solid fa-calendar-days" aria-hidden="true"></i>
+                                    <div class="field-content">
+                                        <label>Dates</label>
+                                        <span>Sep 15 - Sep 22</span>
+                                    </div>
+                                </div>
+                                <div class="form-field">
+                                    <i class="fa-solid fa-users" aria-hidden="true"></i>
+                                    <div class="field-content">
+                                        <label>Travelers</label>
+                                        <span>2 travelers, 1 room</span>
+                                    </div>
+                                </div>
+                                <button class="btn search-btn" type="button" aria-label="Search destinations">
+                                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+                    
+                    <section id="featured-destination" class="reveal">
+                        <h2 class="section-title">Featured Destination: India</h2>
+                        <div class="featured-destination-card">
+                            <div class="featured-destination-content">
+                                <h3>Incredible India</h3>
+                                <p>From the majestic Himalayas to the tranquil backwaters of Kerala, India is a land of vibrant cultures, ancient traditions, and breathtaking landscapes. Explore bustling cities, serene temples, and diverse wildlife. A journey through India is an assault on the senses and an experience of a lifetime.</p>
+                                <a href="destination.html" class="btn cta-btn">Explore India</a>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section id="destinations" class="reveal">
+                        <h2>Popular Destinations</h2>
+                        <p class="section-subtitle">Discover breathtaking locations that capture the hearts of millions of travelers.</p>
+                        <div class="destinations-grid">
+                            <a href="destination.html" class="card destination-card parallax-element" data-parallax="0.2">
+                                <img src="https://images.unsplash.com/photo-1502602898657-3e91760c0337?w=800&q=80" alt="Eiffel Tower in Paris" loading="lazy">
+                                <div class="destination-overlay">
+                                    <h3>Paris, France</h3>
+                                    <p>City of Light & Romance</p>
+                                    <div class="destination-stats">
+                                        <span><i class="fa-solid fa-star"></i> 4.8</span>
+                                        <span><i class="fa-solid fa-camera"></i> 12.5k</span>
+                                    </div>
+                                </div>
+                            </a>
+                            <a href="destination.html" class="card destination-card parallax-element" data-parallax="0.2">
+                                <img src="https://images.unsplash.com/photo-1515238152791-8216bfdf89a7?w=800&q=80" alt="Overwater bungalows in the Maldives" loading="lazy">
+                                <div class="destination-overlay">
+                                    <h3>Maldives</h3>
+                                    <p>Tropical Paradise</p>
+                                    <div class="destination-stats">
+                                        <span><i class="fa-solid fa-star"></i> 4.9</span>
+                                        <span><i class="fa-solid fa-camera"></i> 8.9k</span>
+                                    </div>
+                                </div>
+                            </a>
+                            <a href="destination.html" class="card destination-card parallax-element" data-parallax="0.2">
+                                <img src="https://images.unsplash.com/photo-1542051841857-5f90071e7989?w=800&q=80" alt="Busy streets of Tokyo" loading="lazy">
+                                <div class="destination-overlay">
+                                    <h3>Tokyo, Japan</h3>
+                                    <p>Modern Meets Traditional</p>
+                                    <div class="destination-stats">
+                                        <span><i class="fa-solid fa-star"></i> 4.7</span>
+                                        <span><i class="fa-solid fa-camera"></i> 15.2k</span>
+                                    </div>
+                                </div>
+                            </a>
+                            <a href="destination.html" class="card destination-card parallax-element" data-parallax="0.2">
+                                <img src="https://images.unsplash.com/photo-1546436836-07a91091f160?w=800&q=80" alt="New York City skyline" loading="lazy">
+                                <div class="destination-overlay">
+                                    <h3>New York, USA</h3>
+                                    <p>The City That Never Sleeps</p>
+                                    <div class="destination-stats">
+                                        <span><i class="fa-solid fa-star"></i> 4.6</span>
+                                        <span><i class="fa-solid fa-camera"></i> 22.1k</span>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    </section>
+
+                    <section id="interactive-features" class="reveal">
+                        <h2>Explore Our Interactive Features</h2>
+                        <div class="features-grid">
+                            <div class="card feature-card">
+                                <div class="feature-icon"><i class="fa-solid fa-globe-americas"></i></div>
+                                <h3>3D Globe Explorer</h3>
+                                <p>Navigate our interactive 3D globe to discover destinations with real-time flight tracking.</p>
+                                <a href="#" class="feature-link" onclick="document.querySelector('.overlay-ui').scrollIntoView()">Try Now <i class="fa-solid fa-arrow-right"></i></a>
+                            </div>
+                            <div class="card feature-card">
+                                <div class="feature-icon"><i class="fa-solid fa-images"></i></div>
+                                <h3>360° Virtual Tours</h3>
+                                <p>Experience destinations before you visit with immersive 360° virtual reality tours.</p>
+                                <a href="gallery.html" class="feature-link">Explore <i class="fa-solid fa-arrow-right"></i></a>
+                            </div>
+                            <div class="card feature-card">
+                                <div class="feature-icon"><i class="fa-solid fa-calendar-plus"></i></div>
+                                <h3>Smart Itinerary Builder</h3>
+                                <p>Create perfect travel plans with our AI-powered drag & drop itinerary builder.</p>
+                                <a href="itinerary-builder.html" class="feature-link">Plan Trip <i class="fa-solid fa-arrow-right"></i></a>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section id="offers" class="reveal">
+                        <h2>Exclusive Travel Deals</h2>
+                        <p class="section-subtitle">Don't miss out on these limited-time offers for your dream vacation.</p>
+                        <div class="offers-grid">
+                            <div class="card offer-card spotlight-offer">
+                                <div class="offer-badge"><i class="fa-solid fa-fire"></i> Hot Deal</div>
+                                <div class="offer-content">
+                                    <h3>20% Off European Adventures</h3>
+                                    <div class="offer-details">
+                                        <ul>
+                                            <li><i class="fa-solid fa-check"></i> 10 Amazing Destinations</li>
+                                            <li><i class="fa-solid fa-check"></i> Expert Local Guides</li>
+                                            <li><i class="fa-solid fa-check"></i> All-Inclusive Packages</li>
+                                        </ul>
+                                    </div>
+                                    <div class="offer-pricing">
+                                        <span class="original-price">$1,299</span>
+                                        <span class="offer-price">$1,039</span>
+                                        <span class="savings">Save $260</span>
+                                    </div>
+                                    <a href="deals.html" class="btn cta-btn"><i class="fa-solid fa-tags"></i> Claim Deal</a>
+                                </div>
+                            </div>
+                            <div class="card offer-card">
+                                <div class="offer-content">
+                                    <h3>Flight + Hotel Bundles</h3>
+                                    <p>Save up to 15% by booking your flight and hotel together.</p>
+                                    <div class="offer-highlight"><i class="fa-solid fa-percentage"></i><span>Up to 15% OFF</span></div>
+                                    <a href="deals.html" class="btn cta-btn">Find Bundles</a>
+                                </div>
+                            </div>
+                            <div class="card offer-card">
+                                <div class="offer-content">
+                                    <h3>Student Discounts</h3>
+                                    <p>Verify your student status and unlock exclusive travel deals.</p>
+                                    <div class="offer-highlight"><i class="fa-solid fa-graduation-cap"></i><span>Student Special</span></div>
+                                    <a href="deals.html" class="btn cta-btn">Get Verified</a>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section id="testimonials" class="reveal">
+                        <h2>What Travelers Say</h2>
+                        <div class="testimonials-slider">
+                            <div class="testimonial-track">
+                                <div class="card testimonial-card">
+                                    <div class="testimonial-rating"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+                                    <p>"The 3D globe made planning our trip so engaging! We discovered destinations we never would have considered."</p>
+                                    <div class="testimonial-author">
+                                        <img src="https://i.pravatar.cc/100?u=a" alt="Michael Chen" loading="lazy">
+                                        <div><strong>Michael Chen</strong><span>Digital Nomad</span></div>
+                                    </div>
+                                </div>
+                                <div class="card testimonial-card">
+                                    <div class="testimonial-rating"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+                                    <p>"The itinerary builder saved us hours. The AI suggestions were spot-on and helped us optimize our route."</p>
+                                    <div class="testimonial-author">
+                                        <img src="https://i.pravatar.cc/100?u=b" alt="Sarah Johnson" loading="lazy">
+                                        <div><strong>Sarah Johnson</strong><span>Travel Blogger</span></div>
+                                    </div>
+                                </div>
+                                <div class="card testimonial-card">
+                                    <div class="testimonial-rating"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+                                    <p>"Amazing virtual tours! We could explore destinations before booking, which gave us confidence in our choices."</p>
+                                    <div class="testimonial-author">
+                                        <img src="https://i.pravatar.cc/100?u=c" alt="David Rodriguez" loading="lazy">
+                                        <div><strong>David Rodriguez</strong><span>Family Traveler</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </main>
+
+            <footer class="site-footer reveal" role="contentinfo"></footer>
+        </div>
+    </div>
+
+    <aside id="nav_up" role="complementary" aria-label="User Actions">
+        <nav>
+            <ul>
+                <li><a href="account.html" data-tooltip="My Account" aria-label="My Account"><i class="fa-solid fa-user-gear" aria-hidden="true"></i></a></li>
+                <li><a href="contact.html" data-tooltip="Help Center" aria-label="Help Center"><i class="fa-solid fa-circle-question" aria-hidden="true"></i></a></li>
+                <li><a href="#" data-tooltip="Logout" aria-label="Logout" class="logout-icon-btn"><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i></a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <div id="live-region" aria-live="polite" aria-atomic="true" class="sr-only"></div>
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.157.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.157.0/examples/jsm/",
+            "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.12.5/+esm"
+        }
+    }
+    </script>
+    <script type="module" src="main.js"></script>
 </body>
 </html>
