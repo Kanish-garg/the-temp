@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Trip - Gallery</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+
+  <link rel="stylesheet" href="style.css" />
+  <!-- Pannellum 360 viewer -->
+  <link rel="stylesheet" href="https://unpkg.com/pannellum@2.5.6/build/pannellum.css" />
+  <script src="https://unpkg.com/pannellum@2.5.6/build/pannellum.js"></script>
+
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <style>
+    .photo-masonry { column-count: 3; column-gap: 1rem; max-width:1200px; margin:1rem auto; }
+    .photo-masonry img { width:100%; display:block; margin-bottom:1rem; border-radius:8px; }
+    @media (max-width:800px) { .photo-masonry { column-count:2; } }
+    @media (max-width:480px) { .photo-masonry { column-count:1; } }
+    .viewer-wrap { max-width:1200px; margin:1rem auto; display:flex; gap:1rem; flex-wrap:wrap; }
+    .pannellum { width: 100%; height: 420px; border-radius:8px; }
+    #map { height:420px; border-radius:8px; width: 100%; }
+    .ba-slider { max-width:1200px; margin:1rem auto; position:relative; user-select:none; }
+    .ba-slider .img { width:100%; display:block; border-radius:8px; }
+    .ba-slider .handle { position:absolute; top:50%; transform:translateY(-50%); left:50%; width:4px; height:100%; background:#fff; box-shadow:0 0 0 3px rgba(0,0,0,0.08); cursor:ew-resize; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <h1>Trip Gallery</h1>
+    <nav aria-label="Gallery navigation">
+      <ul>
+        <li><a href="index.html">Globe</a></li>
+        <li><a href="gallery.html">Gallery</a></li>
+        <li><a href="itinerary-builder.html">Itinerary Builder</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="photo-masonry" aria-label="Photo gallery masonry">
+      <!-- Use a set of placeholder images (replace with your images in assets) -->
+      <img src="https://picsum.photos/600/400?random=1" alt="Scenic photo 1" />
+      <img src="https://picsum.photos/600/700?random=2" alt="Scenic photo 2" />
+      <img src="https://picsum.photos/600/500?random=3" alt="Scenic photo 3" />
+      <img src="https://picsum.photos/600/450?random=4" alt="Scenic photo 4" />
+      <img src="https://picsum.photos/600/750?random=5" alt="Scenic photo 5" />
+      <img src="https://picsum.photos/600/380?random=6" alt="Scenic photo 6" />
+    </section>
+
+    <section class="viewer-wrap" aria-label="360 viewer and map">
+      <div id="panorama" class="pannellum" role="application" aria-label="360-degree viewer"></div>
+      <div id="map"></div>
+    </section>
+
+    <section class="ba-slider" aria-label="Before and after slider">
+      <img src="https://picsum.photos/1200/600?random=12" class="img before" alt="Before image" />
+      <img src="https://picsum.photos/1200/600?random=13" class="img after" alt="After image" style="position:absolute; left:0; top:0; clip-path: inset(0 50% 0 0);">
+      <div class="handle" aria-hidden="true"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; Trip 2025 — Gallery</p>
+  </footer>
+
+  <script>
+    // Initialize Pannellum (360 viewer)
+    pannellum.viewer('panorama', {
+      "type": "equirectangular",
+      "panorama": "https://pannellum.org/images/alma.jpg",
+      "autoLoad": true,
+      "hotSpots": [
+        { "pitch": -2, "yaw": 120, "type": "info", "text": "Information hotspot" }
+      ]
+    });
+
+    // Initialize Leaflet map
+    const map = L.map('map').setView([20, 0], 2);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19, attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    // Add geotagged photos as markers with popups
+    const photos = [
+      { lat: 40.7128, lon: -74.0060, img: 'https://picsum.photos/200/140?random=21', title: 'New York' },
+      { lat: 51.5074, lon: -0.1278, img: 'https://picsum.photos/200/140?random=22', title: 'London' },
+      { lat: 35.6895, lon: 139.6917, img: 'https://picsum.photos/200/140?random=23', title: 'Tokyo' }
+    ];
+    photos.forEach(p => {
+      const marker = L.marker([p.lat,p.lon]).addTo(map);
+      marker.bindPopup(`<strong>${p.title}</strong><br><img src="${p.img}" width="180" alt="${p.title}">`);
+    });
+
+    // Before/After slider (simple drag)
+    (function() {
+      const container = document.querySelector('.ba-slider');
+      const after = container.querySelector('.after');
+      const handle = container.querySelector('.handle');
+      let dragging = false;
+      function setClip(x) {
+        const rect = container.getBoundingClientRect();
+        const rel = Math.max(0, Math.min(1, (x - rect.left) / rect.width));
+        after.style.clipPath = `inset(0 ${100 - rel*100}% 0 0)`;
+        handle.style.left = `${rel*100}%`;
+      }
+      handle.addEventListener('mousedown', () => dragging = true);
+      window.addEventListener('mouseup', () => dragging = false);
+      window.addEventListener('mousemove', (ev) => { if (dragging) setClip(ev.clientX); });
+      // Touch
+      handle.addEventListener('touchstart', () => dragging = true);
+      window.addEventListener('touchend', () => dragging = false);
+      window.addEventListener('touchmove', (ev) => { if (dragging) setClip(ev.touches[0].clientX); }, { passive: false });
+      // Initialize
+      setClip(container.getBoundingClientRect().left + container.getBoundingClientRect().width / 2);
+    })();
+  </script>
+</body>
+</html>

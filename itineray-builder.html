@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Trip - Itinerary Builder</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .builder { max-width:900px; margin:1.5rem auto; display:flex; gap:1rem; }
+    .col { flex:1; background:#fff; padding:1rem; border-radius:8px; box-shadow:0 10px 30px rgba(2,6,23,0.04); min-height:300px; }
+    .place { padding:0.75rem; margin-bottom:0.5rem; border-radius:6px; background:linear-gradient(180deg,#f8fafc,#fff); cursor:grab; }
+    .place.dragging { opacity:0.5; transform:scale(0.98); }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <h1>Itinerary Builder</h1>
+    <nav aria-label="builder">
+      <ul>
+        <li><a href="index.html">Globe</a></li>
+        <li><a href="gallery.html">Gallery</a></li>
+        <li><a href="itinerary-builder.html">Itinerary Builder</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="builder" aria-label="Itinerary builder">
+      <div class="col" id="places" aria-label="Available places">
+        <h3>Available Places</h3>
+        <div class="place" draggable="true" data-code="NYC">New York - Times Square</div>
+        <div class="place" draggable="true" data-code="LON">London - Tower Bridge</div>
+        <div class="place" draggable="true" data-code="PAR">Paris - Eiffel Tower</div>
+        <div class="place" draggable="true" data-code="TYO">Tokyo - Shibuya Crossing</div>
+      </div>
+
+      <div class="col" id="itinerary" aria-label="Your itinerary">
+        <h3>Your Itinerary</h3>
+        <p class="muted">Drag items here to plan your trip. Reorder within the list. Press Save when done.</p>
+        <div id="itinerary-list" aria-live="polite"></div>
+        <div style="margin-top:12px;">
+          <button id="save-itinerary">Save Itinerary</button>
+          <button id="clear-itinerary">Clear</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; Trip 2025 — Itinerary Builder</p>
+  </footer>
+
+  <script>
+    // Drag & drop itinerary builder
+    const places = document.getElementById('places');
+    const itinerary = document.getElementById('itinerary-list');
+    let dragged = null;
+
+    document.addEventListener('dragstart', (e) => {
+      const target = e.target;
+      if (target.classList.contains('place')) {
+        dragged = target;
+        target.classList.add('dragging');
+        e.dataTransfer.setData('text/plain', target.dataset.code || target.textContent);
+      }
+    });
+
+    document.addEventListener('dragend', (e) => {
+      if (dragged) dragged.classList.remove('dragging');
+      dragged = null;
+    });
+
+    itinerary.parentElement.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      // Show drop location hint (simple)
+    });
+    itinerary.parentElement.addEventListener('drop', (e) => {
+      e.preventDefault();
+      if (dragged) {
+        const clone = dragged.cloneNode(true);
+        clone.removeAttribute('draggable');
+        clone.classList.add('itinerary-item');
+        clone.style.cursor = 'grab';
+        itinerary.appendChild(clone);
+      }
+    });
+
+    // Reordering inside itinerary using simple click-to-move up/down
+    itinerary.addEventListener('click', (e) => {
+      const target = e.target;
+      if (target && target.classList.contains('itinerary-item')) {
+        // Toggle selected
+        target.classList.toggle('selected');
+      }
+    });
+
+    document.getElementById('save-itinerary').addEventListener('click', () => {
+      const items = Array.from(itinerary.children).map(c => c.textContent.trim());
+      if (items.length === 0) {
+        alert('No items in itinerary');
+        return;
+      }
+      // Save to localStorage demo
+      localStorage.setItem('trip_itinerary', JSON.stringify(items));
+      alert('Itinerary saved locally!');
+    });
+
+    document.getElementById('clear-itinerary').addEventListener('click', () => {
+      itinerary.innerHTML = '';
+    });
+
+    // Load saved on start
+    window.addEventListener('load', () => {
+      const saved = JSON.parse(localStorage.getItem('trip_itinerary') || '[]');
+      saved.forEach(text => {
+        const el = document.createElement('div');
+        el.className = 'itinerary-item';
+        el.textContent = text;
+        itinerary.appendChild(el);
+      });
+    });
+  </script>
+</body>
+</html>

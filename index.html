@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Trip - Interactive Globe</title>
+
+  <!-- Three.js, GSAP, OrbitControls, GLTFLoader via CDN -->
+  <script src="https://unpkg.com/three@0.152.2/build/three.min.js"></script>
+  <script src="https://unpkg.com/three@0.152.2/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://unpkg.com/three@0.152.2/examples/js/loaders/GLTFLoader.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+  <!-- Leaflet (used in gallery, included globally) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Loading overlay -->
+  <div id="loading-overlay" class="loading-overlay" aria-hidden="false">
+    <div class="spinner">
+      <!-- rotating airplane SVG -->
+      <svg id="plane-spinner" viewBox="0 0 24 24" width="56" height="56" aria-hidden="true">
+        <path d="M2 16.5V21l4.5-2.5L11 21l-1.5-5 5-3L22 9l-8.5 2L11 6 6.5 9 2 7v9.5z" fill="#2d9cff"/>
+      </svg>
+      <span class="spinner-text">Loading globe & assets…</span>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <h1>Trip</h1>
+    <nav aria-label="Main navigation">
+      <ul>
+        <li><a href="index.html">Globe</a></li>
+        <li><a href="gallery.html">Gallery</a></li>
+        <li><a href="itinerary-builder.html">Itinerary Builder</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section id="globe-section" class="globe-section">
+      <div id="globe-container" class="globe-container" tabindex="0" aria-label="Interactive globe showing destinations"></div>
+
+      <div id="ui-overlay" class="ui-overlay" aria-hidden="false">
+        <div class="controls">
+          <button id="reset-view" class="control-btn" aria-label="Reset view">Reset View</button>
+          <button id="toggle-feed" class="control-btn" aria-pressed="true" aria-label="Toggle live flight feed">Toggle Live Feed</button>
+        </div>
+        <div id="info-panel" class="info-panel" aria-live="polite" role="region"></div>
+      </div>
+    </section>
+
+    <section class="destination-list" id="destination-list">
+      <h2>Popular Destinations</h2>
+      <div class="cards">
+        <article class="card reveal">
+          <h3>New York</h3>
+          <p>Experience the city that never sleeps. Bright lights, museums, parks, and more.</p>
+        </article>
+        <article class="card reveal">
+          <h3>London</h3>
+          <p>Historic landmarks, cosy pubs, and world-class culture.</p>
+        </article>
+        <article class="card reveal">
+          <h3>Tokyo</h3>
+          <p>Futuristic skyline and centuries-old traditions in one city.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; Trip 2025 — Accessible travel exploration</p>
+  </footer>
+
+  <!-- Globe markers & WebSocket client -->
+  <script type="module" src="globe-markers.js"></script>
+  <!-- Main micro-interactions and parallax -->
+  <script type="module" src="main.js"></script>
+</body>
+</html>
